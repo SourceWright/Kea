@@ -37,4 +37,4 @@ dotnet test --solution Kea.slnx -c Release --no-build
 
 ## License
 
-[MIT](LICENSE)
+[Apache License 2.0](LICENSE). See also [NOTICE](NOTICE).

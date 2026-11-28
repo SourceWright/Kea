@@ -35,7 +35,8 @@ These 5 features give big companies a reason to adopt Kea, partner with it or bu
 ## Phase 0: Foundations (1 week)
 
 - [ ] Check the Kea name: domain, GitHub organization, EUIPO and USPTO trademarks.
-- [x] Repository, MIT license, CI, contribution guide.
+- [x] Repository, Apache 2.0 license, CI, contribution guide.
+- [ ] A CLA (contributor license agreement), before the first outside pull request.
 - [x] Solution layout: `Kea.Engine`, `Kea.Index`, `Kea.Scripting`, `Kea.Mcp`, `Kea.Cli`, the benchmark and eval tools, tests.
 - [x] Benchmark harness, with the plain Roslyn baseline for the `pr` tier.
 - [ ] Verify the `nightly` tier on CI (`eshop`, `nopcommerce`, `orchardcore`, `roslyn`).

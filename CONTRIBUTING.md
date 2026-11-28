@@ -1,5 +1,11 @@
 # Contributing to Kea
 
+## License of contributions
+
+Kea uses the [Apache License 2.0](LICENSE). Under section 5 of that license, each contribution that you submit is
+under the same license. Before Kea accepts its first outside pull request, it will also ask contributors to sign a
+contributor license agreement (CLA).
+
 ## Requirements
 
 - The .NET 10 SDK, 10.0.103 or later.
