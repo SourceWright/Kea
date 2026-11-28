@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kea.Cli/Kea.Cli.csproj" />
+    <Project Path="src/Kea.Engine/Kea.Engine.csproj" />
+    <Project Path="src/Kea.Index/Kea.Index.csproj" />
+    <Project Path="src/Kea.Mcp/Kea.Mcp.csproj" />
+    <Project Path="src/Kea.Scripting/Kea.Scripting.csproj" />
+  </Folder>
+  <Folder Name="/bench/">
+    <Project Path="bench/Kea.Benchmarks/Kea.Benchmarks.csproj" />
+  </Folder>
+  <Folder Name="/evals/">
+    <Project Path="evals/Kea.Evals/Kea.Evals.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Kea.Tooling/Kea.Tooling.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kea.Benchmarks.Tests/Kea.Benchmarks.Tests.csproj" />
+    <Project Path="tests/Kea.Evals.Tests/Kea.Evals.Tests.csproj" />
+  </Folder>
+</Solution>

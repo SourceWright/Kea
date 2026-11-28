@@ -1,0 +1,17 @@
+{
+  "id": "ca-completed-event-endpoints",
+  "title": "Find the endpoints that can raise TodoItemCompletedEvent",
+  "category": "query",
+  "repository": "https://github.com/jasontaylordev/CleanArchitecture",
+  "commit": "f7f977156ccfbea21f5789863acb74bb79c01273",
+  "solution": "CleanArchitecture.slnx",
+  "prompt": "Which endpoint methods in src/Web/Endpoints can cause a TodoItemCompletedEvent to be raised at run time? Follow each endpoint through the request it sends, the request's handler and the domain entity code. Give the endpoint method names only. Do not change any file.",
+  "check": {
+    "kind": "answer",
+    "expected": [
+      "UpdateTodoItem"
+    ]
+  },
+  "timeoutMinutes": 20,
+  "tags": [ "call-graph", "data-flow", "domain-events" ]
+}

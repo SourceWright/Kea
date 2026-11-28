@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>kea</AssemblyName>
+    <RootNamespace>Kea.Cli</RootNamespace>
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>kea</ToolCommandName>
+    <PackageId>Kea</PackageId>
+    <Version>0.0.1</Version>
+    <Description>Kea: an AI-first, headless engine for .NET. Phase 0 has no engine yet.</Description>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,60 @@
+name: Benchmarks
+
+# Measures the "pr" tier of bench/corpus.json for the base and the head of each pull request,
+# on the same runner, and compares the medians. See docs/benchmarks.md.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pr-tier:
+    name: PR tier, base against head
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: head
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: head/global.json
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            head/artifacts/corpus
+          key: bench-pr-${{ runner.os }}-${{ hashFiles('head/bench/corpus.json') }}
+      - name: Build the head harness
+        run: dotnet build head/bench/Kea.Benchmarks -c Release
+      - name: Build the base harness
+        id: base
+        run: |
+          if [ -f base/bench/Kea.Benchmarks/Kea.Benchmarks.csproj ]; then
+            dotnet build base/bench/Kea.Benchmarks -c Release
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Prepare the corpus
+        run: dotnet run --project head/bench/Kea.Benchmarks -c Release --no-build -- prepare --root head --tier pr
+      - name: Measure the base
+        if: steps.base.outputs.present == 'true'
+        run: dotnet run --project base/bench/Kea.Benchmarks -c Release --no-build -- run --root head --tier pr --iterations 5 --out base.bench.json
+      - name: Measure the head
+        run: dotnet run --project head/bench/Kea.Benchmarks -c Release --no-build -- run --root head --tier pr --iterations 5 --out head.bench.json
+      - name: Compare
+        if: steps.base.outputs.present == 'true'
+        # Phase 0 measures plain Roslyn on both sides, so each difference is noise.
+        # Remove continue-on-error in phase 1, when the subject is Kea's own engine.
+        continue-on-error: true
+        run: dotnet run --project head/bench/Kea.Benchmarks -c Release --no-build -- compare --base base.bench.json --head head.bench.json --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmarks-pr
+          path: '*.bench.json'

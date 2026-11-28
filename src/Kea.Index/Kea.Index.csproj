@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The on-disk index: SQLite, memory-mapped files and the trigram index (phase 1). Empty in phase 0.</Description>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Description>Validates the eval tasks and runs a coding agent on them with a chosen tool set.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\tools\Kea.Tooling\Kea.Tooling.csproj" />
+  </ItemGroup>
+</Project>

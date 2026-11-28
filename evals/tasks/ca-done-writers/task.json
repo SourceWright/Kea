@@ -1,0 +1,18 @@
+{
+  "id": "ca-done-writers",
+  "title": "Find the files that write TodoItem.Done",
+  "category": "query",
+  "repository": "https://github.com/jasontaylordev/CleanArchitecture",
+  "commit": "f7f977156ccfbea21f5789863acb74bb79c01273",
+  "solution": "CleanArchitecture.slnx",
+  "prompt": "Which files under src/ assign a value to the Done property of the domain entity CleanArchitecture.Domain.Entities.TodoItem? Count assignments in object initializers too. Do not count reads, the property's own declaration, properties named Done on other types, or files under tests/. Give each path relative to the repository root, with forward slashes. Do not change any file.",
+  "check": {
+    "kind": "answer",
+    "expected": [
+      "src/Application/TodoItems/Commands/CreateTodoItem/CreateTodoItem.cs",
+      "src/Application/TodoItems/Commands/UpdateTodoItem/UpdateTodoItem.cs"
+    ]
+  },
+  "timeoutMinutes": 15,
+  "tags": [ "find-usages", "write-access" ]
+}

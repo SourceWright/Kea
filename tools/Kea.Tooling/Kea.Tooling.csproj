@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Shared helpers for the Kea benchmark and eval tools: arguments, processes, Git checkouts, JSON and statistics.</Description>
+  </PropertyGroup>
+</Project>

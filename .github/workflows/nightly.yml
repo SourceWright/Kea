@@ -1,0 +1,80 @@
+name: Nightly
+
+# The large benchmark tier and the agent evals. See docs/benchmarks.md and docs/evals.md.
+#
+# This workflow starts only by hand while the repository is private, because a private repository
+# pays for Actions minutes and this workflow can run for hours. When the repository is public,
+# add this trigger:
+#
+#   schedule:
+#     - cron: '0 2 * * *'
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmarks:
+    name: Nightly benchmark tier
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Build the harness
+        run: dotnet build bench/Kea.Benchmarks -c Release
+      - name: Prepare and measure each entry
+        run: |
+          status=0
+          for name in $(dotnet run --project bench/Kea.Benchmarks -c Release --no-build -- list --tier nightly); do
+            echo "::group::$name"
+            if dotnet run --project bench/Kea.Benchmarks -c Release --no-build -- prepare --tier nightly --only "$name" &&
+               dotnet run --project bench/Kea.Benchmarks -c Release --no-build -- run --tier nightly --only "$name" --iterations 3 --out "nightly-$name.bench.json"; then
+              echo "$name: measured"
+            else
+              echo "::error::$name failed"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: benchmarks-nightly
+          path: '*.bench.json'
+
+  evals:
+    name: Evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build the eval harness
+        run: dotnet build evals/Kea.Evals -c Release
+      - name: Validate the tasks
+        run: dotnet run --project evals/Kea.Evals -c Release --no-build -- validate
+      - name: Run Claude Code with file tools only
+        # Off until the repository variable KEA_EVALS_ENABLED is 'true' and the secret ANTHROPIC_API_KEY exists.
+        # Each run costs API tokens.
+        if: vars.KEA_EVALS_ENABLED == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          dotnet run --project evals/Kea.Evals -c Release --no-build -- run --tools files --out evals-files.evals.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evals
+          path: '*.evals.json'
+          if-no-files-found: ignore

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Code mode: C# scripts on the semantic model, run in a sandboxed process (phases 1-2). Empty in phase 0.</Description>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,20 @@
+# Build output (ArtifactsPath puts bin and obj here)
+artifacts/
+bin/
+obj/
+
+# Benchmark and eval results written locally
+*.bench.json
+*.evals.json
+
+# IDEs
+.vs/
+.idea/
+*.user
+*.suo
+.vscode/*
+!.vscode/extensions.json
+
+# OS
+.DS_Store
+Thumbs.db

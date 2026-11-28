@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The MCP server and its tools (phase 1). Empty in phase 0.</Description>
+  </PropertyGroup>
+</Project>

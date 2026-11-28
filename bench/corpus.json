@@ -1,0 +1,58 @@
+{
+  // The solutions the benchmarks open. See docs/benchmarks.md.
+  // "pr" entries run on each pull request. "nightly" entries run each night and need newer SDKs.
+  "entries": [
+    {
+      "name": "kea",
+      "tier": "pr",
+      "solution": "Kea.slnx",
+      "symbols": [ "T:Kea.Benchmarks.Corpus", "T:Kea.Tooling.Processes" ],
+      "notes": "This repository. Small, but always available."
+    },
+    {
+      "name": "clean-architecture",
+      "tier": "pr",
+      "repository": "https://github.com/jasontaylordev/CleanArchitecture",
+      "commit": "f7f977156ccfbea21f5789863acb74bb79c01273",
+      "solution": "CleanArchitecture.slnx",
+      "symbols": [ "T:CleanArchitecture.Domain.Entities.TodoItem" ],
+      "notes": "13 projects. Its global.json accepts SDK 10.0.100 or later."
+    },
+    {
+      "name": "eshop",
+      "tier": "nightly",
+      "repository": "https://github.com/dotnet/eShop",
+      "commit": "3c6e531a6063676ece317644f72172fb42a935b3",
+      "solution": "eShop.slnx",
+      "symbols": [ "T:eShop.Catalog.API.Model.CatalogItem" ],
+      "notes": "Needs the .NET 11 SDK. Not verified yet."
+    },
+    {
+      "name": "nopcommerce",
+      "tier": "nightly",
+      "repository": "https://github.com/nopSolutions/nopCommerce",
+      "commit": "bd289c4feab9968852c1252f56aa746df7d8af90",
+      "solution": "src/NopCommerce.sln",
+      "symbols": [ "T:Nop.Core.BaseEntity" ],
+      "notes": "Needs SDK 10.0.401 or later. Not verified yet."
+    },
+    {
+      "name": "orchardcore",
+      "tier": "nightly",
+      "repository": "https://github.com/OrchardCMS/OrchardCore",
+      "commit": "e7b09c9c1d7c31e6897177a6077699f0f9939f0e",
+      "solution": "OrchardCore.slnx",
+      "symbols": [ "T:OrchardCore.ContentManagement.ContentItem" ],
+      "notes": "Large. Needs the .NET 11 SDK. Not verified yet."
+    },
+    {
+      "name": "roslyn",
+      "tier": "nightly",
+      "repository": "https://github.com/dotnet/roslyn",
+      "commit": "e164690274becbc5c503382ad1897efc21012bf2",
+      "solution": "Roslyn.slnx",
+      "symbols": [ "T:Microsoft.CodeAnalysis.SyntaxNode" ],
+      "notes": "Very large. Needs the SDK its global.json names, and maybe its own restore script. Not verified yet."
+    }
+  ]
+}

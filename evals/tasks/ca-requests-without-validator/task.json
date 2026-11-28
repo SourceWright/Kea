@@ -1,0 +1,21 @@
+{
+  "id": "ca-requests-without-validator",
+  "title": "Find the MediatR requests that have no validator",
+  "category": "query",
+  "repository": "https://github.com/jasontaylordev/CleanArchitecture",
+  "commit": "f7f977156ccfbea21f5789863acb74bb79c01273",
+  "solution": "CleanArchitecture.slnx",
+  "prompt": "In src/Application, find the MediatR request types: the records that implement IRequest or IRequest<T>. List the request types that have no FluentValidation validator, which means that no class derives from AbstractValidator<T> for that request type. Give the type names only, without namespaces. Do not change any file.",
+  "check": {
+    "kind": "answer",
+    "expected": [
+      "DeleteTodoItemCommand",
+      "DeleteTodoListCommand",
+      "GetTodosQuery",
+      "GetWeatherForecastsQuery",
+      "UpdateTodoItemDetailCommand"
+    ]
+  },
+  "timeoutMinutes": 15,
+  "tags": [ "mediatr", "fluentvalidation", "type-hierarchy" ]
+}
