@@ -20,6 +20,18 @@ next difference.
 - A release must not be slower than the previous release.
 - A new feature must improve the eval results or a benchmark. If it does not, it does not ship.
 
+## Features for big companies
+
+These 5 features give big companies a reason to adopt Kea, partner with it or buy it.
+
+| Feature | Phase | Who wants it, and why |
+|---|---|---|
+| ROI meter | 1 | Agent platforms: it proves the saving with their own numbers. |
+| Standard tool schema | 1–2 | Platforms and tool makers: an open standard, with Kea as its reference implementation. |
+| GitHub integration with SARIF | 3 | Microsoft and GitHub: Kea reaches users through GitHub itself. |
+| Kea Gym | 3 | AI labs: verifiable .NET training and test environments are rare. |
+| Verified modernization | 5 | Microsoft and enterprises: migrations with proof that the behavior stays the same. |
+
 ## Phase 0: Foundations (1 week)
 
 - [ ] Check the Kea name: domain, GitHub organization, EUIPO and USPTO trademarks.
@@ -45,9 +57,15 @@ The OpenTelemetry trace for each tool call moves to phase 1, because it needs th
 - Untrusted-content tags on text from the repository.
 - Code mode for queries: read-only C# scripts in a separate process, with limits for time, memory, files and network.
 - MCP server, with an OpenTelemetry trace for each tool call. Install with `dotnet tool install`.
+- **ROI meter:** the eval runner runs each task with and without Kea, and reports the difference in tokens, cost,
+  time and success. A user can run the same comparison on their own tasks.
+- **Standard tool schema, draft 0.1:** an open specification of the code-intelligence tools over MCP (names,
+  inputs, outputs, symbol IDs, token budgets), published in `docs/spec/`.
 
-**Done when:** `dotnet/roslyn` opens warm in less than 3 s, find usages takes less than 100 ms, and query tasks use at
-least 50% fewer tokens than the baseline.
+**Done when:**
+- `dotnet/roslyn` opens warm in less than 3 s, and find usages takes less than 100 ms.
+- Query tasks use at least 50% fewer tokens than the baseline.
+- The ROI meter report shows the difference for each eval task.
 
 ## Phase 2: Safe changes (3–4 weeks), v0.2
 
@@ -57,20 +75,34 @@ least 50% fewer tokens than the baseline.
 - Build, test run and test impact analysis from Coverlet data.
 - Codemods through code mode: a change set goes through a virtual fork and verification before Kea writes it.
 - A checkpoint for each agent task, and undo of the full task.
+- **Standard tool schema, version 1.0:** the schema adds the edit and verification tools, and conformance tests
+  check that a server follows the schema.
 
-**Done when:** a typical edit is verified in less than 10 s in a solution with 50 projects, 5 virtual forks use less
-than 2 times the memory of 1 fork, and a codemod changes 1,000 files with the build and tests green.
+**Done when:**
+- A typical edit is verified in less than 10 s in a solution with 50 projects.
+- 5 virtual forks use less than 2 times the memory of 1 fork.
+- A codemod changes 1,000 files, and the build and tests stay green.
+- Kea passes all conformance tests of the tool schema.
 
-## Phase 3: Review and contracts (2–3 weeks), v0.3
+## Phase 3: Review, contracts and Kea Gym (4–5 weeks), v0.3
 
 - Semantic diff as an MCP tool, a CLI report and a CI step for pull requests.
 - Blast radius before an edit.
 - Public API checks with ApiCompat and PublicApiAnalyzers.
 - Rules as code: team rules and layer rules become Roslyn analyzers.
 - Mutation testing of changed code with Stryker.NET.
+- **GitHub integration:** a GitHub Action posts the semantic diff, the blast radius and the contract checks as review
+  comments on a pull request. It also writes its findings as SARIF files, so that they show in GitHub code scanning.
+  A setup step installs Kea for the Copilot coding agent.
+- **Kea Gym:** Kea makes verified .NET tasks from real repositories. It reverts a fix commit that has tests, and the
+  fix's tests become the hidden check. Each task is a reproducible environment with an automatic check (compile,
+  tests, contracts), for agent evals and for model training. Only repositories with a permissive license are used.
 
-**Done when:** on 20 real pull requests, the semantic diff separates moved, renamed and formatted code from logic
-changes, and the mutation report for changed code is ready in less than 5 minutes.
+**Done when:**
+- On 20 real pull requests, the semantic diff separates moved, renamed and formatted code from logic changes.
+- The mutation report for changed code is ready in less than 5 minutes.
+- The GitHub Action posts a review on a real pull request, and its SARIF findings show in code scanning.
+- Kea Gym makes 100 verified tasks. Each task fails before its fix and passes after it.
 
 ## Phase 4: Parallel and cloud agents (4–6 weeks), v1.0
 
@@ -85,21 +117,29 @@ changes, and the mutation report for changed code is ready in less than 5 minute
 **Done when:** 10 agents work on `dotnet/roslyn` with less than 3 times the memory of 1 agent, and a new sandbox is
 warm in less than 10 s.
 
-## Phase 5: System knowledge (4–6 weeks), v1.1
+## Phase 5: System knowledge and verified modernization (6–8 weeks), v1.1
 
 - Cross-repo graph: HTTP clients to endpoints, message publishers to handlers, NuGet SDK calls to source or
   decompiled code (ILSpy).
 - Contract checks across services: HTTP routes, message contracts, database schemas.
 - History for each symbol: commits, pull requests and work items.
 - Cached summaries for each project, namespace and type.
+- **Behavior diff** (moved from phase 6): run the same tests or recorded HTTP requests before and after a change,
+  and compare the output values, not only pass or fail.
+- **Verified modernization:** migration recipes as codemods, each verified by the build, the tests and the behavior
+  diff. The first recipe is .NET Framework to .NET (SDK-style projects and API replacements). Later recipes are WCF
+  to CoreWCF or gRPC, and EF6 to EF Core. Microsoft's GitHub Copilot app modernization for .NET is the competitor,
+  so Kea must win on proof that the behavior stays the same.
 
-**Done when:** Kea finds all consumers of an event across 5 repositories in less than 1 s.
+**Done when:**
+- Kea finds all consumers of an event across 5 repositories in less than 1 s.
+- Kea migrates a public .NET Framework project to .NET 10, and the behavior diff shows no change in its tests and
+  recorded requests.
 
 ## Phase 6: Runtime (4–6 weeks), v1.2
 
 - Run programs. Debugger through netcoredbg and DAP, as agent tools.
 - Tracepoints that save values and do not stop the program.
-- Behavior diff of output values before and after a change.
 - Performance check of changed hot methods against the base.
 - Hot reload as an agent tool.
 - Profiler: EventPipe traces and ClrMD heap analysis.
