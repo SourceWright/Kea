@@ -19,6 +19,7 @@ next difference.
 
 - A release must not be slower than the previous release.
 - A new feature must improve the eval results or a benchmark. If it does not, it does not ship.
+- A feature for humans is tested with humans, for example a study of review time.
 
 ## Features for big companies
 
@@ -97,9 +98,13 @@ The OpenTelemetry trace for each tool call moves to phase 1, because it needs th
   they read plain compiler text.
 - Kea passes all conformance tests of the tool schema.
 
-## Phase 3: Review, API checks, Kea Gym and .NET 10 upgrades (5–6 weeks), v0.3
+## Phase 3: Review, API checks, Kea Gym and .NET 10 upgrades (6–7 weeks), v0.3
 
 - Semantic diff as an MCP tool, a CLI report and a CI step for pull requests.
+- **Review guide:** each agent change comes with a short walkthrough for the human reviewer. The parts appear in the
+  order the code runs, the risky parts come first, and the noise is hidden. Each part links to its reason (the task
+  or the requirement) and to its evidence (tests, contracts). The risk of a part comes from its effects, its blast
+  radius, its test coverage and its public API changes.
 - Blast radius before an edit.
 - Public API checks with ApiCompat and PublicApiAnalyzers.
 - Rules as code: team rules and layer rules become Roslyn analyzers.
@@ -118,13 +123,15 @@ The OpenTelemetry trace for each tool call moves to phase 1, because it needs th
 
 **Done when:**
 - On 20 real pull requests, the semantic diff separates moved, renamed and formatted code from logic changes.
+- 5 developers review 20 agent pull requests with and without the review guide. With the guide, review time drops
+  by at least 30%, and the developers find the same number of planted bugs.
 - The mutation report for changed code is ready in less than 5 minutes.
 - The GitHub Action posts a review on a real pull request, and its SARIF findings show in code scanning.
 - Kea Gym makes 100 verified tasks. Each task fails before its fix and passes after it.
 - Kea upgrades 3 public .NET 8 solutions to .NET 10, and their builds and tests stay green.
 - The Native AOT report lists every `IL2xxx` and `IL3xxx` warning of a sample app, each with a proposed fix.
 
-## Phase 4: Verifiable C# (3–4 weeks), v0.4
+## Phase 4: Verifiable C# (4–5 weeks), v0.4
 
 The goal is C# that agents write and a tool can verify. These features bring the main ideas of an AI-first
 language to C#, so agents keep all of C#'s training data and ecosystem.
@@ -138,15 +145,20 @@ language to C#, so agents keep all of C#'s training data and ecosystem.
 - **Agent-strict profile:** a set of analyzers that allow 1 pattern for each common task, for example
   `TimeProvider` instead of `DateTime.Now`, `await` instead of `.Result`, `is null` instead of `== null`, and log
   message templates instead of interpolated strings. Each rule has a code fix. A profile file turns rules on.
+- **Readability gate:** checks agent-written code for cognitive complexity, method length, duplicate code, and names
+  that match the team's glossary of domain terms. The agent fixes each finding before a human sees the change.
+  Agents often write long, repeated code that humans struggle to maintain.
 - The machine-readable errors from phase 2 also carry the contract counterexamples and the effect paths.
 
 **Done when:**
 - The property tests from contracts find at least 9 of 10 planted bugs in a set of methods with contracts.
 - The inferred effects match hand-checked effects for 100 methods in the benchmark corpus.
 - With all agent-strict fixes applied to `clean-architecture`, the build and the tests stay green.
+- Agent changes in the eval tasks do not raise the cognitive complexity or the duplication above the repository's
+  own average.
 - Agents that use contracts and the agent-strict profile solve more `bugfix` eval tasks than agents without them.
 
-## Phase 5: Parallel agents, cloud and governance (5–7 weeks), v1.0
+## Phase 5: Parallel agents, cloud and governance (6–8 weeks), v1.0
 
 - Many agents on 1 base Roslyn `Solution` snapshot, with early conflict detection.
 - Semantic merge on the syntax tree.
@@ -162,6 +174,10 @@ language to C#, so agents keep all of C#'s training data and ecosystem.
   It adds this record to a CycloneDX SBOM, with a signed in-toto attestation for each change. It also checks
   agent-written code against known open source code for its license origin. This helps with the EU Cyber Resilience
   Act, whose SBOM and vulnerability-handling rules start on 11 December 2027.
+- **Approval points:** rules such as "changes to payment code or to public APIs need a human approval". The agent
+  stops and asks, with a short summary of the change and its evidence, and continues after the approval.
+- **Attention queue:** 1 list of everything that waits for a human across all agents: approvals, failed checks and
+  questions, sorted by urgency. It is an API in this phase, and the start page of the app in phase 9.
 
 **Done when:**
 - 10 agents work on `dotnet/roslyn` with less than 3 times the memory of 1 agent.
@@ -170,8 +186,10 @@ language to C#, so agents keep all of C#'s training data and ecosystem.
   fewer than 10% of the passed runs.
 - Kea makes a CycloneDX SBOM for a pull request that lists each agent-written change with its agent, its model and
   a signed attestation.
+- A rule stops an agent change in a protected area, and the agent continues after a human approves it.
+- The attention queue lists every open approval, failed check and question of 10 agents, sorted by urgency.
 
-## Phase 6: System knowledge, security and verified modernization (8–10 weeks), v1.1
+## Phase 6: System knowledge, security and verified modernization (9–11 weeks), v1.1
 
 - Cross-repo graph: HTTP clients to endpoints, message publishers to handlers, NuGet SDK calls to source or
   decompiled code (ILSpy).
@@ -184,6 +202,10 @@ language to C#, so agents keep all of C#'s training data and ecosystem.
 - **Spec traceability:** Kea links the requirements in Spec Kit or Kiro files to symbols, tests and contracts. It
   reports which requirements have no test and which code belongs to no requirement. Regulated industries, such as
   medical software, need this traceability.
+- **Knowledge map:** shows which code agents wrote, which person reviewed it, and which areas no person has
+  reviewed. It measures the risk that nobody in the team understands a part of the code.
+- **Architecture diagrams:** dependency diagrams and the sequence of calls for a request, drawn from the real code
+  graph as Mermaid diagrams, so that humans understand a system faster.
 - **Behavior diff** (moved from the runtime phase): run the same tests or recorded HTTP requests before and after a change,
   and compare the output values, not only pass or fail.
 - **Verified modernization:** migration recipes as codemods, each verified by the build, the tests and the behavior
@@ -196,6 +218,8 @@ language to C#, so agents keep all of C#'s training data and ecosystem.
 - On a sample app with known vulnerable NuGet packages, Kea marks each vulnerable method as reachable or unreachable,
   and a manual check confirms each result.
 - Kea links each requirement of a Spec Kit sample to its code and tests, and lists the requirements without tests.
+- For a repository with agent-written code, the knowledge map lists the code that no person has reviewed.
+- The sequence diagram for an endpoint of `clean-architecture` matches the real calls, checked by hand.
 - Kea migrates a public .NET Framework project to .NET 10, and the behavior diff shows no change in its tests and
   recorded requests.
 
@@ -226,7 +250,8 @@ answers in less than 1 s.
 ## Phase 9: Clients (4–8 weeks)
 
 - LSP and DAP servers for any editor: VS Code forks, Zed, Neovim.
-- A Kea desktop app with Avalonia, review-first: agent tasks, diffs, test results, recordings.
+- A Kea desktop app with Avalonia, review-first: agent tasks, diffs, test results, recordings. Its start page is the
+  attention queue from phase 5, and each change opens with its review guide from phase 3.
 - A full code editor comes last, and only if users ask for it.
 
 **Done when:** all agent work is reviewed in the Kea app, and no UI frame takes longer than 16 ms.
