@@ -10,7 +10,7 @@ them by 2 to 3. Measure the real pace in phases 0 and 1, then plan again.
 | Main user | A human in a desktop IDE, with agents as guests | Agents first, humans as reviewers |
 | Shape | A full IDE. Agents get the same IDE without a window. | A light headless engine beside any IDE or agent |
 | Scale | 1 IDE for each agent | Many agents on 1 shared engine and snapshot |
-| Main values | Debugger, profiler, Hot Reload, XAML, Godot | Speed at scale, verification, code mode, cross-repo knowledge, full-state recording |
+| Main values | Debugger, profiler, Hot Reload, XAML, Godot | Speed at scale, verification, verifiable C#, code mode, cross-repo knowledge, full-state recording |
 
 Compare each Kea release with Passenger's latest release. If Passenger adds a Kea feature, move the effort to the
 next difference.
@@ -22,7 +22,7 @@ next difference.
 
 ## Features for big companies
 
-These 5 features give big companies a reason to adopt Kea, partner with it or buy it.
+These 6 features give big companies a reason to adopt Kea, partner with it or buy it.
 
 | Feature | Phase | Who wants it, and why |
 |---|---|---|
@@ -30,7 +30,8 @@ These 5 features give big companies a reason to adopt Kea, partner with it or bu
 | Standard tool schema | 1–2 | Platforms and tool makers: an open standard, with Kea as its reference implementation. |
 | GitHub integration with SARIF | 3 | Microsoft and GitHub: Kea reaches users through GitHub itself. |
 | Kea Gym | 3 | AI labs: verifiable .NET training and test environments are rare. |
-| Verified modernization | 5 | Microsoft and enterprises: migrations with proof that the behavior stays the same. |
+| Verifiable C# | 4 | Microsoft and enterprises: C# that agents write and a tool can check, with no new language to learn. |
+| Verified modernization | 6 | Microsoft and enterprises: migrations with proof that the behavior stays the same. |
 
 ## Phase 0: Foundations (1 week)
 
@@ -76,28 +77,33 @@ The OpenTelemetry trace for each tool call moves to phase 1, because it needs th
 - Build, test run and test impact analysis from Coverlet data.
 - Codemods through code mode: a change set goes through a virtual fork and verification before Kea writes it.
 - A checkpoint for each agent task, and undo of the full task.
-- **Standard tool schema, version 1.0:** the schema adds the edit and verification tools, and conformance tests
-  check that a server follows the schema.
+- **Machine-readable errors:** each diagnostic from the compiler, the analyzers and the tests goes to the agent as a
+  JSON object: rule ID, stable symbol ID, location, evidence, fixes written as edits by symbol ID, and a `verify`
+  command that checks the fix. Humans still get the usual 1-line text.
+- **Standard tool schema, version 1.0:** the schema adds the edit and verification tools and the error format, and
+  conformance tests check that a server follows the schema.
 
 **Done when:**
 - A typical edit is verified in less than 10 s in a solution with 50 projects.
 - 5 virtual forks use less than 2 times the memory of 1 fork.
 - A codemod changes 1,000 files, and the build and tests stay green.
+- Agents fix the compile errors in the eval tasks with fewer tokens when they apply the returned edits than when
+  they read plain compiler text.
 - Kea passes all conformance tests of the tool schema.
 
-## Phase 3: Review, contracts and Kea Gym (4–5 weeks), v0.3
+## Phase 3: Review, API checks and Kea Gym (4–5 weeks), v0.3
 
 - Semantic diff as an MCP tool, a CLI report and a CI step for pull requests.
 - Blast radius before an edit.
 - Public API checks with ApiCompat and PublicApiAnalyzers.
 - Rules as code: team rules and layer rules become Roslyn analyzers.
 - Mutation testing of changed code with Stryker.NET.
-- **GitHub integration:** a GitHub Action posts the semantic diff, the blast radius and the contract checks as review
+- **GitHub integration:** a GitHub Action posts the semantic diff, the blast radius and the public API checks as review
   comments on a pull request. It also writes its findings as SARIF files, so that they show in GitHub code scanning.
   A setup step installs Kea for the Copilot coding agent.
 - **Kea Gym:** Kea makes verified .NET tasks from real repositories. It reverts a fix commit that has tests, and the
   fix's tests become the hidden check. Each task is a reproducible environment with an automatic check (compile,
-  tests, contracts), for agent evals and for model training. Only repositories with a permissive license are used.
+  tests, public API checks), for agent evals and for model training. Only repositories with a permissive license are used.
 
 **Done when:**
 - On 20 real pull requests, the semantic diff separates moved, renamed and formatted code from logic changes.
@@ -105,7 +111,29 @@ The OpenTelemetry trace for each tool call moves to phase 1, because it needs th
 - The GitHub Action posts a review on a real pull request, and its SARIF findings show in code scanning.
 - Kea Gym makes 100 verified tasks. Each task fails before its fix and passes after it.
 
-## Phase 4: Parallel and cloud agents (4–6 weeks), v1.0
+## Phase 4: Verifiable C# (3–4 weeks), v0.4
+
+The goal is C# that agents write and a tool can verify. These features bring the main ideas of an AI-first
+language to C#, so agents keep all of C#'s training data and ecosystem.
+
+- **Contracts:** `Contract.Requires` and `Contract.Ensures` in plain C#, in a small `Kea.Contracts` package, so the
+  compiler checks their types. Kea generates property tests from the contracts, checks them at run time in test
+  builds, and reports each violation with a counterexample.
+- **Explicit effects:** `[Effects(...)]` attributes with the effects `None`, `Clock`, `Random`, `FileSystem`, `Network`
+  and `Database`. An analyzer checks each method body against its declaration. Kea also infers the effects of each
+  method and its callees, so an agent can ask, for example, which methods in a change touch the network.
+- **Agent-strict profile:** a set of analyzers that allow 1 pattern for each common task, for example
+  `TimeProvider` instead of `DateTime.Now`, `await` instead of `.Result`, `is null` instead of `== null`, and log
+  message templates instead of interpolated strings. Each rule has a code fix. A profile file turns rules on.
+- The machine-readable errors from phase 2 also carry the contract counterexamples and the effect paths.
+
+**Done when:**
+- The property tests from contracts find at least 9 of 10 planted bugs in a set of methods with contracts.
+- The inferred effects match hand-checked effects for 100 methods in the benchmark corpus.
+- With all agent-strict fixes applied to `clean-architecture`, the build and the tests stay green.
+- Agents that use contracts and the agent-strict profile solve more `bugfix` eval tasks than agents without them.
+
+## Phase 5: Parallel and cloud agents (4–6 weeks), v1.0
 
 - Many agents on 1 base Roslyn `Solution` snapshot, with early conflict detection.
 - Semantic merge on the syntax tree.
@@ -118,14 +146,14 @@ The OpenTelemetry trace for each tool call moves to phase 1, because it needs th
 **Done when:** 10 agents work on `dotnet/roslyn` with less than 3 times the memory of 1 agent, and a new sandbox is
 warm in less than 10 s.
 
-## Phase 5: System knowledge and verified modernization (6–8 weeks), v1.1
+## Phase 6: System knowledge and verified modernization (6–8 weeks), v1.1
 
 - Cross-repo graph: HTTP clients to endpoints, message publishers to handlers, NuGet SDK calls to source or
   decompiled code (ILSpy).
 - Contract checks across services: HTTP routes, message contracts, database schemas.
 - History for each symbol: commits, pull requests and work items.
 - Cached summaries for each project, namespace and type.
-- **Behavior diff** (moved from phase 6): run the same tests or recorded HTTP requests before and after a change,
+- **Behavior diff** (moved from the runtime phase): run the same tests or recorded HTTP requests before and after a change,
   and compare the output values, not only pass or fail.
 - **Verified modernization:** migration recipes as codemods, each verified by the build, the tests and the behavior
   diff. The first recipe is .NET Framework to .NET (SDK-style projects and API replacements). Later recipes are WCF
@@ -137,7 +165,7 @@ warm in less than 10 s.
 - Kea migrates a public .NET Framework project to .NET 10, and the behavior diff shows no change in its tests and
   recorded requests.
 
-## Phase 6: Runtime (4–6 weeks), v1.2
+## Phase 7: Runtime (4–6 weeks), v1.2
 
 - Run programs. Debugger through netcoredbg and DAP, as agent tools.
 - Tracepoints that save values and do not stop the program.
@@ -148,7 +176,7 @@ warm in less than 10 s.
 
 **Done when:** the agent solves the eval tasks for performance, production errors and weak tests.
 
-## Phase 7: Full-state recording (2–4 months), v2.0
+## Phase 8: Full-state recording (2–4 months), v2.0
 
 Passenger's 0.5.0 branch records calls, arguments and return values. Kea records more:
 
@@ -161,7 +189,7 @@ Passenger's 0.5.0 branch records calls, arguments and return values. Kea records
 **Done when:** a real ASP.NET Core request is recorded with less than 10 times slowdown, and a "last write" query
 answers in less than 1 s.
 
-## Phase 8: Clients (4–8 weeks)
+## Phase 9: Clients (4–8 weeks)
 
 - LSP and DAP servers for any editor: VS Code forks, Zed, Neovim.
 - A Kea desktop app with Avalonia, review-first: agent tasks, diffs, test results, recordings.
@@ -169,7 +197,7 @@ answers in less than 1 s.
 
 **Done when:** all agent work is reviewed in the Kea app, and no UI frame takes longer than 16 ms.
 
-## Phase 9: Breadth
+## Phase 10: Breadth
 
 - Extension API: each extension runs in its own `AssemblyLoadContext` or process.
 - Web languages through existing language servers.
