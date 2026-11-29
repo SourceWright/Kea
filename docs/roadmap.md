@@ -22,7 +22,7 @@ next difference.
 
 ## Features for big companies
 
-These 6 features give big companies a reason to adopt Kea, partner with it or buy it.
+These 8 features give big companies a reason to adopt Kea, partner with it or buy it.
 
 | Feature | Phase | Who wants it, and why |
 |---|---|---|
@@ -31,6 +31,8 @@ These 6 features give big companies a reason to adopt Kea, partner with it or bu
 | GitHub integration with SARIF | 3 | Microsoft and GitHub: Kea reaches users through GitHub itself. |
 | Kea Gym | 3 | AI labs: verifiable .NET training and test environments are rare. |
 | Verifiable C# | 4 | Microsoft and enterprises: C# that agents write and a tool can check, with no new language to learn. |
+| AI provenance in the SBOM | 5 | Enterprises in the EU: an audit trail of agent-written code for the Cyber Resilience Act. |
+| NuGet vulnerability reachability | 6 | Security companies and enterprises: fewer false alerts, and function-level reachability is a gap for .NET. |
 | Verified modernization | 6 | Microsoft and enterprises: migrations with proof that the behavior stays the same. |
 
 ## Phase 0: Foundations (1 week)
@@ -69,12 +71,15 @@ The OpenTelemetry trace for each tool call moves to phase 1, because it needs th
 - Query tasks use at least 50% fewer tokens than the baseline.
 - The ROI meter report shows the difference for each eval task.
 
-## Phase 2: Safe changes (3–4 weeks), v0.2
+## Phase 2: Safe changes (4–5 weeks), v0.2
 
 - Structural edits by symbol, plus the Roslyn and Roslynator refactorings and the formatter.
 - Virtual forks: compile and test a change in memory.
 - An incremental compile after each edit. The agent gets only the new diagnostics.
 - Build, test run and test impact analysis from Coverlet data.
+- **Task localization:** for an issue text or a failing test, Kea ranks the methods to change. It combines semantic
+  search, the call graph, and the coverage of failing and passing tests (spectrum-based fault localization). Agents
+  often fail because they change the wrong code early in a task.
 - Codemods through code mode: a change set goes through a virtual fork and verification before Kea writes it.
 - A checkpoint for each agent task, and undo of the full task.
 - **Machine-readable errors:** each diagnostic from the compiler, the analyzers and the tests goes to the agent as a
@@ -87,11 +92,12 @@ The OpenTelemetry trace for each tool call moves to phase 1, because it needs th
 - A typical edit is verified in less than 10 s in a solution with 50 projects.
 - 5 virtual forks use less than 2 times the memory of 1 fork.
 - A codemod changes 1,000 files, and the build and tests stay green.
+- For at least 70% of the `bugfix` eval tasks, the method that the real fix changes is in Kea's top 5 locations.
 - Agents fix the compile errors in the eval tasks with fewer tokens when they apply the returned edits than when
   they read plain compiler text.
 - Kea passes all conformance tests of the tool schema.
 
-## Phase 3: Review, API checks and Kea Gym (4–5 weeks), v0.3
+## Phase 3: Review, API checks, Kea Gym and .NET 10 upgrades (5–6 weeks), v0.3
 
 - Semantic diff as an MCP tool, a CLI report and a CI step for pull requests.
 - Blast radius before an edit.
@@ -104,12 +110,19 @@ The OpenTelemetry trace for each tool call moves to phase 1, because it needs th
 - **Kea Gym:** Kea makes verified .NET tasks from real repositories. It reverts a fix commit that has tests, and the
   fix's tests become the hidden check. Each task is a reproducible environment with an automatic check (compile,
   tests, public API checks), for agent evals and for model training. Only repositories with a permissive license are used.
+- **.NET 10 upgrade recipe:** a codemod moves .NET 8 and .NET 9 projects to .NET 10: target frameworks, package
+  versions and API changes, verified by the build and the tests. .NET 8 and .NET 9 reached end of support on
+  10 November 2026, so many companies upgrade now.
+- **Native AOT readiness:** a report of the trim and AOT warnings (`IL2xxx`, `IL3xxx`) and the reflection they come
+  from, with a proposed fix for each.
 
 **Done when:**
 - On 20 real pull requests, the semantic diff separates moved, renamed and formatted code from logic changes.
 - The mutation report for changed code is ready in less than 5 minutes.
 - The GitHub Action posts a review on a real pull request, and its SARIF findings show in code scanning.
 - Kea Gym makes 100 verified tasks. Each task fails before its fix and passes after it.
+- Kea upgrades 3 public .NET 8 solutions to .NET 10, and their builds and tests stay green.
+- The Native AOT report lists every `IL2xxx` and `IL3xxx` warning of a sample app, each with a proposed fix.
 
 ## Phase 4: Verifiable C# (3–4 weeks), v0.4
 
@@ -133,7 +146,7 @@ language to C#, so agents keep all of C#'s training data and ecosystem.
 - With all agent-strict fixes applied to `clean-architecture`, the build and the tests stay green.
 - Agents that use contracts and the agent-strict profile solve more `bugfix` eval tasks than agents without them.
 
-## Phase 5: Parallel and cloud agents (4–6 weeks), v1.0
+## Phase 5: Parallel agents, cloud and governance (5–7 weeks), v1.0
 
 - Many agents on 1 base Roslyn `Solution` snapshot, with early conflict detection.
 - Semantic merge on the syntax tree.
@@ -142,17 +155,35 @@ language to C#, so agents keep all of C#'s training data and ecosystem.
 - Sandbox for agent commands: Seatbelt (macOS), bubblewrap (Linux), AppContainer and Job Objects (Windows).
 - Package checks: existence, age, downloads, vulnerabilities, license.
 - Secret masks in all output to agents.
+- **Agent run monitor:** Kea sees every tool call, so it warns early when a run goes wrong. For example, the agent
+  edits code outside the blast radius, the same build fails again and again, or the agent reads 1 method and then
+  changes another. Most agent failures start early and stay hidden until recovery is impossible.
+- **AI provenance in the SBOM:** each edit goes through Kea, so Kea records which agent and model wrote each change.
+  It adds this record to a CycloneDX SBOM, with a signed in-toto attestation for each change. It also checks
+  agent-written code against known open source code for its license origin. This helps with the EU Cyber Resilience
+  Act, whose SBOM and vulnerability-handling rules start on 11 December 2027.
 
-**Done when:** 10 agents work on `dotnet/roslyn` with less than 3 times the memory of 1 agent, and a new sandbox is
-warm in less than 10 s.
+**Done when:**
+- 10 agents work on `dotnet/roslyn` with less than 3 times the memory of 1 agent.
+- A new sandbox is warm in less than 10 s.
+- On recorded eval runs, the monitor warns before the end of at least half of the failed runs, and it warns in
+  fewer than 10% of the passed runs.
+- Kea makes a CycloneDX SBOM for a pull request that lists each agent-written change with its agent, its model and
+  a signed attestation.
 
-## Phase 6: System knowledge and verified modernization (6–8 weeks), v1.1
+## Phase 6: System knowledge, security and verified modernization (8–10 weeks), v1.1
 
 - Cross-repo graph: HTTP clients to endpoints, message publishers to handlers, NuGet SDK calls to source or
   decompiled code (ILSpy).
 - Contract checks across services: HTTP routes, message contracts, database schemas.
 - History for each symbol: commits, pull requests and work items.
 - Cached summaries for each project, namespace and type.
+- **NuGet vulnerability reachability:** Kea extends the call graph into the NuGet packages and checks whether the
+  app can reach each vulnerable method. An unreachable vulnerability gets a lower priority. Socket analyzes .NET only
+  at the class level, so function-level reachability is a gap for .NET.
+- **Spec traceability:** Kea links the requirements in Spec Kit or Kiro files to symbols, tests and contracts. It
+  reports which requirements have no test and which code belongs to no requirement. Regulated industries, such as
+  medical software, need this traceability.
 - **Behavior diff** (moved from the runtime phase): run the same tests or recorded HTTP requests before and after a change,
   and compare the output values, not only pass or fail.
 - **Verified modernization:** migration recipes as codemods, each verified by the build, the tests and the behavior
@@ -162,6 +193,9 @@ warm in less than 10 s.
 
 **Done when:**
 - Kea finds all consumers of an event across 5 repositories in less than 1 s.
+- On a sample app with known vulnerable NuGet packages, Kea marks each vulnerable method as reachable or unreachable,
+  and a manual check confirms each result.
+- Kea links each requirement of a Spec Kit sample to its code and tests, and lists the requirements without tests.
 - Kea migrates a public .NET Framework project to .NET 10, and the behavior diff shows no change in its tests and
   recorded requests.
 
